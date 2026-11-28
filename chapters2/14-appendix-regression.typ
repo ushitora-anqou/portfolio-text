@@ -75,7 +75,7 @@ $ E[1/(T - 2) sum_(t=1)^T hat(u)_t^2] = sigma_e^2 $
   $ hat(b) = b + sum_(t=1)^T lambda_t e_t, quad lambda_t = w_t / W $
   を得る。ここで $sum lambda_t = 0$、$sum lambda_t x_t = 1$、$sum lambda_t^2 = 1\/W$ が成り立つ。最後の等式は $sum lambda_t^2 = sum w_t^2 / W^2 = W\/W^2$ による。
 
-  第二に、$hat(b)$ の期待値と分散を計算する。$E[e_t] = 0$ より $E[hat(b)] = b$ であり、不偏性が成り立つ。分散は、$e_t$ が互いに独立であることから前巻第 3 章の分散の加法性により
+  第二に、$hat(b)$ の期待値と分散を計算する。$E[e_t] = 0$ より $E[hat(b)] = b$ であり、不偏性が成り立つ。分散は $e_t$ が互いに独立であることから前巻第 3 章の分散の加法性により
   $ V[hat(b)] = V[sum_(t=1)^T lambda_t e_t] = sum_(t=1)^T lambda_t^2 V[e_t] = (1/W) sigma_e^2 $
   である。
 
