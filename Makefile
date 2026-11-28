@@ -6,6 +6,7 @@
 TYPST := $(if $(shell command -v typst 2>/dev/null),typst,nix develop -c typst)
 
 SOURCES := book.typ setup.typ references.bib $(wildcard chapters/*.typ)
+SOURCES2 := book2.typ setup.typ references2.bib $(wildcard chapters2/*.typ)
 
 TITLE := 時価総額加重平均ポートフォリオの理論
 
@@ -23,12 +24,17 @@ VERSION ?= $(shell latest=$$(git tag --list 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:re
 		echo v0.1.0; \
 	fi)
 
-.PHONY: build release
+.PHONY: build build2 release
 
 build: book.pdf
 
+build2: book2.pdf
+
 book.pdf: $(SOURCES)
 	$(TYPST) compile book.typ
+
+book2.pdf: $(SOURCES2)
+	$(TYPST) compile book2.typ
 
 release: book.pdf
 	@if ! git ls-remote --exit-code --heads origin master | grep -q "$$(git rev-parse HEAD)"; then \
