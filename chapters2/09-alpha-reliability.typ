@@ -1,4 +1,5 @@
 #import "../setup.typ": definition, axiom, theorem, lemma, corollary, example, remark, proof, eqref, term-meta
+#import "@preview/cetz:0.5.2"
 
 = アルファの吟味
 
@@ -87,6 +88,38 @@ $ s_e = sigma_e / sqrt(T) $
 ]
 
 収縮の度合い $lambda^*$ は、事前の見立ての2乗 $tau^2$ と誤差の2乗 $s_e^2$ の比で決まる。この式の読み方を確かめておく。確信が誤差に比べて大きい（$tau^2 >> s_e^2$）なら $lambda^*$ は $1$ に近く、推定値をほぼそのまま使う。誤差が確信を上回る（$tau^2 << s_e^2$）なら $lambda^*$ は $0$ に近く、傾きはほとんど消える。$tau > 0$ である限り期待利得が正であることが重要である。アルファが正である確信が薄くても、縮めた傾きなら、平均として市場に対する改善が期待できる。傾けか傾けないかの二択ではなく、縮める量を通じた連続的な判断が、誤差のある世界での正しい振る舞いである。
+
+@fig-shrink は $lambda^*$ を比 $s_e\/tau$ の関数として描いたものである。比が $1$ のとき $lambda^* = 1\/2$ であり、比が大きくなるにつれて $lambda^*$ は急速に $0$ へ下がる。確信と誤差が同程度という中間の状況でも、推定値は半分に縮むのが最適である。
+
+#figure(
+  cetz.canvas(length: 0.3cm, {
+    import cetz.draw: *
+    let lam(r) = 1 / (1 + r * r)
+    let pts = ()
+    let n = 80
+    for i in range(0, n + 1) {
+      let r = 3 * i / n
+      pts.push((10 * r, 10 * lam(r)))
+    }
+    line((0, 0), (32, 0), stroke: 0.7pt + black)
+    line((0, 0), (0, 11), stroke: 0.7pt + black)
+    content((32, -1.9), [誤差と確信の比 $s_e\/tau$], anchor: "north-east")
+    content((0, 11.4), [最適な縮み $lambda^*$], anchor: "south")
+    line(..pts, stroke: 1.1pt + black)
+    circle((10, 5), radius: 0.22, fill: black)
+    line((10, 0), (10, 5), stroke: 0.4pt + gray, dash: "dotted")
+    line((0, 5), (10, 5), stroke: 0.4pt + gray, dash: "dotted")
+    content((10, -0.7), [$1$], anchor: "north")
+    content((30, -0.7), [$3$], anchor: "north")
+    content((-0.5, 5), [$1\/2$], anchor: "east")
+    content((-0.5, 10), [$1$], anchor: "east")
+    content((19.5, 2.6), [$lambda^* = tau^2 / (tau^2 + s_e^2)$], anchor: "south-west")
+    line((19.3, 2.45), (17.85, 2.4), stroke: 0.5pt + black, mark: (end: (symbol: ">", scale: 0.7)))
+  }),
+  caption: [最適な縮みの度合い $lambda^*$],
+  supplement: [図],
+)<fig-shrink>
+
 
 #remark[
   （実務への読み替え）二つの定理を、この章の前半の経験的事実とつなぐ。第一に、門である。推定値の t 統計量 $hat(t) = hat(alpha)\/s_e$ が $2$ に達しないファクターはそもそも傾けの対象として扱わない。多数の試みが行われた後の発見には $t >= 3$ の基準を掛けるべきという @harvey2016 の主張は門をさらに狭くすることを求める。第二に、縮みである。門を通った推定値にも $lambda$ を掛ける。$lambda$ の水準の事前の見立てには公表後の利得の残存率が参考になる。@mclean2016 の報告では公表後に利得が $58%$ 減るから、報告値をそのまま使うより、半分前後まで縮めるのが経験に即した出発点である。第 6 章と第 7 章の評価をこの規則に通すと、割安性、モメンタム、クオリティは門を通り、縮めて乗るに値する。小型株は単独では門を通らない。通るのはクオリティで条件付けたサイズであり、その場合の傾き先は小型株そのものではない。

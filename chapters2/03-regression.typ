@@ -1,4 +1,5 @@
 #import "../setup.typ": definition, axiom, theorem, lemma, corollary, example, remark, proof, eqref, term-meta
+#import "@preview/cetz:0.5.2"
 
 = 回帰分析
 
@@ -40,6 +41,56 @@ $ hat(b) = S_(x y) / S_x^2 $
 ]<lem-orth-resid>
 
 この直交性が回帰を射影として読む視点を与える。最小二乗法は $y$ の観測ベクトルから $1$ と $x$ で張れる成分をできるだけ取り除き、残りを残差として残す操作である。取り除けた分の大きさを測るのが次の分解である。
+
+@fig-resid は観測点の散布に最小二乗直線を重ね、各観測点から直線までの縦の線分として残差 $hat(u)_t$ を表したものである。@eq-ols-formula の $hat(a) = overline(y) - hat(b) overline(x)$ により、直線は標本平均の点 $(overline(x), overline(y))$ を通る。
+
+#figure(
+  cetz.canvas(length: 0.3cm, {
+    import cetz.draw: *
+    let pts = ((2, 3.1), (4, 2.4), (6, 4.7), (8, 4.5), (10, 6.8), (12, 6.4), (14, 8.7), (16, 7.9), (18, 10.0), (20, 9.8), (22, 12.0), (24, 11.9))
+    let n = pts.len()
+    let sx = 0
+    let sy = 0
+    for p in pts {
+      sx = sx + p.at(0)
+      sy = sy + p.at(1)
+    }
+    let xb = sx / n
+    let yb = sy / n
+    let sxy = 0
+    let sxx = 0
+    for p in pts {
+      sxy = sxy + (p.at(0) - xb) * (p.at(1) - yb)
+      sxx = sxx + (p.at(0) - xb) * (p.at(0) - xb)
+    }
+    let b = sxy / sxx
+    let a = yb - b * xb
+    let fit(x) = a + b * x
+    line((0, 0), (28, 0), stroke: 0.7pt + black)
+    line((0, 0), (0, 14.5), stroke: 0.7pt + black)
+    content((28, -0.7), [$x_t$], anchor: "north-east")
+    content((0, 14.9), [$y_t$], anchor: "south")
+    line((1, fit(1)), (26, fit(26)), stroke: 0.9pt + black)
+    for p in pts {
+      line((p.at(0), p.at(1)), (p.at(0), fit(p.at(0))), stroke: 0.4pt + gray)
+    }
+    for p in pts {
+      circle(p, radius: 0.22, fill: black)
+    }
+    circle((xb, yb), radius: 0.22, fill: white, stroke: 0.9pt + black)
+    content((9.5, 12.8), [最小二乗直線], anchor: "south")
+    line((9.5, 12.6), (9.5, fit(9.5) + 0.3), stroke: 0.5pt + black, mark: (end: (symbol: ">", scale: 0.7)))
+    content((4.5, 1.4), [残差 $hat(u)_t$], anchor: "north-west")
+    line((5.8, 1.6), (5.95, 4.15), stroke: 0.5pt + black, mark: (end: (symbol: ">", scale: 0.7)))
+    content((25, 5.8), [観測点], anchor: "west")
+    line((24.8, 6.05), (20.2, 9.55), stroke: 0.5pt + black, mark: (end: (symbol: ">", scale: 0.7)))
+    content((15.5, 3.2), [$(overline(x), overline(y))$], anchor: "north-east")
+    line((15.3, 3.4), (13.15, 7.15), stroke: 0.5pt + black, mark: (end: (symbol: ">", scale: 0.7)))
+  }),
+  caption: [最小二乗直線と各観測点の残差],
+  supplement: [図],
+)<fig-resid>
+
 
 #theorem[
   （二乗和の分解）全変動、回帰で説明された変動、残差の変動を

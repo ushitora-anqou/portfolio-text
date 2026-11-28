@@ -1,4 +1,5 @@
 #import "../setup.typ": definition, axiom, theorem, lemma, corollary, example, remark, proof, eqref, term-meta
+#import "@preview/cetz:0.5.2"
 
 = 傾きの最適性
 
@@ -143,6 +144,61 @@ $ sum_(i=1)^n w_i (R_i + r_f) + w_0 r_f = sum_(i=1)^n w_i R_i + r_f sum_(i=1)^n 
 
 この定理が前巻の主定理と対をなすことに注目する。前巻の主定理は CAPM の公理の下ではどの長短ポートフォリオも時価総額加重平均のシャープレシオを改善できないと述べた。本書の主定理は改善できるものが与えられたとき、改善の大きさと傾ける量を告げる。アルファがすべてゼロのとき傾きはゼロであり、投資家は時価総額加重平均を持つ。前巻が示したのはこの基準の場合の選択であり、本書が示すのは基準から離脱するときの算術である。離脱の単位はアルファであり、離脱の大きさは情報比率が定める。
 
+傾きの算術を図で確かめておく。@fig-tilt は @ex-main と同じ数値（$"SR"_M = 0.4$、$"IR"_F = 0.3$）を、横軸に標準偏差、縦軸に超過収益率の期待値を取った平面に描いたものである。原点は安全資産であり、市場 $M$ は $(sigma_M, mu_M) = (15%, 6%)$ にある。傾き $h$ を動かしたときの $R_M + h G_F$ の到達点は $M$ から延びる曲線を描き、原点からの直線の傾きがそのままシャープレシオになる。直線が曲線に接するのが $h = h^*$ による点 $(sigma^*, mu^*) = (18.75%, 9.375%)$ であり、接線の傾きが $"SR"_"max" = 0.5$ である。
+
+#figure(
+  cetz.canvas(length: 0.3cm, {
+    import cetz.draw: *
+    let sm = 15
+    let mm = 6
+    let al = 1.5
+    let se = 5
+    let locus = ()
+    let n = 70
+    for i in range(0, n + 1) {
+      let h = 4.4 * i / n
+      let s = calc.sqrt(sm * sm + se * se * h * h)
+      let m = mm + al * h
+      locus.push((s, m))
+    }
+    line((0, 0), (32, 0), stroke: 0.7pt + black)
+    line((0, 0), (0, 16.5), stroke: 0.7pt + black)
+    content((32, -0.7), [標準偏差 $sigma$], anchor: "north-east")
+    content((0, 16.9), [超過収益率の期待値 $mu$], anchor: "south")
+    line((0, 0), (28, 14), stroke: 0.9pt + black)
+    line(..locus, stroke: 1.1pt + black)
+    circle((sm, mm), radius: 0.22, fill: black)
+    line((sm, 0), (sm, mm), stroke: 0.4pt + gray, dash: "dotted")
+    line((0, mm), (sm, mm), stroke: 0.4pt + gray, dash: "dotted")
+    content((sm, -0.7), [$sigma_M$], anchor: "north")
+    content((-0.6, mm), [$mu_M$], anchor: "east")
+    let hs = 2.25
+    let ss = calc.sqrt(sm * sm + se * se * hs * hs)
+    let mstar = mm + al * hs
+    circle((ss, mstar), radius: 0.22, fill: black)
+    line((ss, 0), (ss, mstar), stroke: 0.4pt + gray, dash: "dotted")
+    line((0, mstar), (ss, mstar), stroke: 0.4pt + gray, dash: "dotted")
+    content((ss, -0.7), [$sigma^*$], anchor: "north")
+    content((-0.6, mstar), [$mu^*$], anchor: "east")
+    circle((0, 0), radius: 0.22, fill: black)
+    content((-1.6, -0.9), [安全資産], anchor: "north-east")
+    line((-1.5, -0.75), (-0.3, -0.25), stroke: 0.5pt + black, mark: (end: (symbol: ">", scale: 0.7)))
+    content((11.2, 3.2), [市場 $M$], anchor: "north-east")
+    line((11.35, 3.35), (14.7, 5.75), stroke: 0.5pt + black, mark: (end: (symbol: ">", scale: 0.7)))
+    content((16, 11.4), [接点（$h = h^*$）], anchor: "south-east")
+    line((15.8, 11.2), (18.55, 9.6), stroke: 0.5pt + black, mark: (end: (symbol: ">", scale: 0.7)))
+    content((13, 14.0), [最大シャープレシオの直線], anchor: "south")
+    line((13.2, 13.8), (19.6, 10.2), stroke: 0.5pt + black, mark: (end: (symbol: ">", scale: 0.7)))
+    content((4, 1.8), [傾き $"SR"_"max" = 0.5$], anchor: "north-west")
+    line((3.85, 2.0), (3.6, 1.8), stroke: 0.5pt + black, mark: (end: (symbol: ">", scale: 0.7)))
+    content((26.5, 10.2), [軌跡 $R_M + h G_F$], anchor: "west")
+    line((26.3, 10.35), (25.9, 12.15), stroke: 0.5pt + black, mark: (end: (symbol: ">", scale: 0.7)))
+  }),
+  caption: [傾きの軌跡と最大シャープレシオの直線（超過収益率の平面）],
+  supplement: [図],
+)<fig-tilt>
+
+
 == 六つの系
 
 主定理が投資家に与える指標を、六つの系として整理する。評価・配分・限界・期間・合成・帰無である。
@@ -268,6 +324,54 @@ $Phi(2) = 0.977$ の値を用いると、97.7% の確率で勝つために要す
   $ "IR"_"合"^2 = (2 "IR"^2) / (1 + rho) $
   である。
 ]
+
+@fig-horizon は @cor-horizon の勝率 $Phi("IR" sqrt(T))$ を $"IR" = 0.2, 0.3, 0.4$ の三つについて年数の関数として描いたものである。三つの曲線はいずれも年数 $0$ で勝率 $50%$ から始まって単調に上昇し、97.7% の水平線に達するのは $"IR"$ が大きいほど早い。$"IR" = 0.4$ は @ex-main で見た合成の例に当たり、単一のファクターよりも早く水準線に届く。
+
+#figure(
+  cetz.canvas(length: 0.3cm, {
+    import cetz.draw: *
+    let phi-std(z) = calc.exp(-z * z / 2) / calc.sqrt(2 * calc.pi)
+    let cdf-pos(z) = {
+      let t = 1 / (1 + 0.2316419 * z)
+      let t2 = t * t
+      let t3 = t2 * t
+      let t4 = t3 * t
+      let t5 = t4 * t
+      let poly = 0.319381530 * t - 0.356563782 * t2 + 1.781477937 * t3 - 1.821255978 * t4 + 1.330274429 * t5
+      1 - phi-std(z) * poly
+    }
+    let cdf(z) = { if z >= 0 { cdf-pos(z) } else { 1 - cdf-pos(-z) } }
+    let x-of(T) = 0.62 * T
+    let y-of(p) = (p - 0.5) * 24
+    let curve(ir, n) = {
+      let pts = ()
+      for i in range(0, n + 1) {
+        let T = 50 * i / n
+        pts.push((x-of(T), y-of(cdf(ir * calc.sqrt(T)))))
+      }
+      pts
+    }
+    line((0, 0), (33.5, 0), stroke: 0.7pt + black)
+    line((0, 0), (0, 13.6), stroke: 0.7pt + black)
+    content((33.5, -1.7), [年数 $T$], anchor: "north-east")
+    content((0, 14.0), [勝率 $Phi("IR" sqrt(T))$], anchor: "south")
+    for T in (10, 20, 30, 40, 50) {
+      line((x-of(T), 0), (x-of(T), -0.25), stroke: 0.7pt + black)
+      content((x-of(T), -0.5), [#T], anchor: "north")
+    }
+    line((0, y-of(0.977)), (31.5, y-of(0.977)), stroke: 0.4pt + gray, dash: "dotted")
+    content((1.5, y-of(0.977) + 0.2), [97.7%（$Phi(2)$）], anchor: "south-west")
+    line(..curve(0.2, 100), stroke: 0.7pt + black)
+    line(..curve(0.3, 100), stroke: 0.7pt + black)
+    line(..curve(0.4, 100), stroke: 0.7pt + black)
+    content((x-of(50) + 0.4, y-of(cdf(0.2 * calc.sqrt(50)))), [$"IR" = 0.2$], anchor: "west")
+    content((x-of(50) + 0.4, y-of(cdf(0.3 * calc.sqrt(50)))), [$"IR" = 0.3$], anchor: "west")
+    content((20, 13.1), [$"IR" = 0.4$], anchor: "south")
+  }),
+  caption: [勝率 $Phi("IR" sqrt(T))$ の三つの曲線],
+  supplement: [図],
+)<fig-horizon>
+
 
 #corollary[
   （帰無）正味の $alpha_F = 0$ のとき $h^* = 0$ であり、$R_M$ は $M$ と $F$ から作れるすべての組み合わせの中で最大のシャープレシオを持つ。したがって平均分散選好の投資家の最適な危険資産の保有は $R_M$ である。さらに、CAPM の公理の下では、すべての長短ポートフォリオのアルファはゼロである。

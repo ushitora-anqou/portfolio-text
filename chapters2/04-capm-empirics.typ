@@ -1,4 +1,5 @@
 #import "../setup.typ": definition, axiom, theorem, lemma, corollary, example, remark, proof, eqref, term-meta
+#import "@preview/cetz:0.5.2"
 
 = CAPM の実証
 
@@ -57,6 +58,36 @@ CAPM の検証にはもう一つの流儀がある。各時点で、資産の実
 == 検証の結果
 
 二つの流儀による検証の結果は一致していた。ブラック、ジェンセン、ショールズの @bjs1972 は、ベータ順に並べたポートフォリオの時系列回帰で、低ベータのポートフォリオに正の切片、高ベータのポートフォリオに負の切片を観測した。収益率とベータの関係は CAPM が予測するより緩やかで、切片の並びは CAPM の言うゼロから系統的に外れていた。ファーマとマクベスの @famamacbeth1973 の横断面回帰でも、傾き $gamma_(1 t)$ の平均は市場の平均超過収益率より小さく、切片 $gamma_(0 t)$ の平均はゼロから離れていた。ファーマとフレンチは @famafrench2004 でこの後の研究を通覧し、CAPM の予測するベータと期待収益率の関係は実証的に支持されていないと総括している。
+
+@fig-bjs はこの切片の並びを模式的に表したものであり、数値の再現ではない。ベータの低いポートフォリオの切片は正、高いポートフォリオの切片は負で、その間でゼロの水準線を横切る。
+
+#figure(
+  cetz.canvas(length: 0.3cm, {
+    import cetz.draw: *
+    let px(b) = (b - 0.4) * 20
+    let py(a) = (a + 2) * 3.2
+    line((0, py(-2)), (27, py(-2)), stroke: 0.7pt + black)
+    line((0, py(-2)), (0, py(3.5)), stroke: 0.7pt + black)
+    content((27, py(-2) - 1.9), [ポートフォリオのベータ], anchor: "north-east")
+    content((0, py(3.5) + 0.4), [推定された切片], anchor: "south")
+    line((0, py(0)), (26, py(0)), stroke: 0.4pt + gray, dash: "dotted")
+    content((26.2, py(0)), [$alpha = 0$], anchor: "west")
+    let betas = (0.5, 0.611, 0.722, 0.833, 0.944, 1.056, 1.167, 1.278, 1.389, 1.5)
+    let alphas = (3.2, 2.71, 2.20, 1.69, 1.19, 0.66, 0.16, -0.36, -0.85, -1.36)
+    for i in range(0, 10) {
+      circle((px(betas.at(i)), py(alphas.at(i))), radius: 0.22, fill: black)
+    }
+    line((px(0.5), py(-2)), (px(0.5), py(-2) - 0.25), stroke: 0.7pt + black)
+    content((px(0.5), py(-2) - 0.5), [0.5], anchor: "north")
+    line((px(1.0), py(-2)), (px(1.0), py(-2) - 0.25), stroke: 0.7pt + black)
+    content((px(1.0), py(-2) - 0.5), [1.0], anchor: "north")
+    line((px(1.5), py(-2)), (px(1.5), py(-2) - 0.25), stroke: 0.7pt + black)
+    content((px(1.5), py(-2) - 0.5), [1.5], anchor: "north")
+  }),
+  caption: [ベータ順ポートフォリオの切片の並び（模式図）],
+  supplement: [図],
+)<fig-bjs>
+
 
 @thm-ts-eff の立場から、これらの結果を整理する。観測されたのは代理インデックスに対して、ベータの低い資産を買い足し高い資産を売り足す構成が正のアルファを持つことであった。これは真の市場ポートフォリオの効率性についての観測ではなく、観測可能な代理インデックスの非効率性、すなわち第 8 章の意味での傾きの余地の観測である。CAPM の公理の下では @cor-null の通りすべてのアルファがゼロになるはずだから、この観測は公理のどこかが現実の市場で崩れていることを意味する。どの公理がどう崩れているかは、この検証からは分からない。分かるのは、傾きの余地があること、そしてその余地がベータに関係した特性の方向に現れていることである。
 

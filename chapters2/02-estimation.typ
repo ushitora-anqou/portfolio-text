@@ -1,4 +1,5 @@
 #import "../setup.typ": definition, axiom, theorem, lemma, corollary, example, remark, proof, eqref, term-meta
+#import "@preview/cetz:0.5.2"
 
 = 推定の理論
 
@@ -33,6 +34,43 @@
 ]<lem-mean>
 
 期待値の線形性より、$overline(X)$ の期待値は $mu$ のままであり、偏りがない。分散は $n$ に反比例して縮む。観測を重ねるほど推定の誤差が小さくなること、その縮み方が $1\/sqrt(n)$ であることは、この章を通して使う事実である。
+
+@fig-se は期待値 $6%$、標準偏差 $8%$ の年率の収益率について、標本の長さ $T = 1, 4, 16$ に対する標本平均の分布を同じ軸に重ねたものである。中心はどの $T$ でも $mu$ のままであり、$T = 16$ では標準誤差は $8%\/4 = 2%$ まで縮む。
+
+#figure(
+  cetz.canvas(length: 0.3cm, {
+    import cetz.draw: *
+    let m0 = 6
+    let sig(T) = 8 / calc.sqrt(T)
+    let hgt(T) = calc.sqrt(T)
+    let curve(T, n) = {
+      let pts = ()
+      for i in range(0, n + 1) {
+        let x = -13 + 38 * i / n
+        let d = x - m0
+        let sg = sig(T)
+        let y = hgt(T) * calc.exp(-(d * d) / (2 * sg * sg))
+        pts.push((x, y))
+      }
+      pts
+    }
+    line((-13, 0), (25.5, 0), stroke: 0.7pt + black)
+    line((-13, 0), (-13, 4.8), stroke: 0.7pt + black)
+    content((25.5, -0.7), [標本平均の値], anchor: "north-east")
+    content((-13, 5.2), [密度], anchor: "south")
+    line((m0, 0), (m0, 4.4), stroke: 0.4pt + gray, dash: "dotted")
+    line(..curve(16, 90), stroke: 0.9pt + black)
+    line(..curve(4, 90), stroke: 0.7pt + black)
+    line(..curve(1, 90), stroke: 0.5pt + black)
+    content((8.2, 3.3), [$T = 16$], anchor: "south-west")
+    content((11.5, 1.7), [$T = 4$], anchor: "south-west")
+    content((15, 0.95), [$T = 1$], anchor: "south-west")
+    content((m0 - 0.4, -0.7), [$mu$], anchor: "north-east")
+  }),
+  caption: [標本平均の分布は中心 $mu$ を保ったまま $1\/sqrt(T)$ で縮む],
+  supplement: [図],
+)<fig-se>
+
 
 #definition[
   推定量 $T$ が母数 $theta$ に対して $E[T] = theta$ を満たすとき、$T$ は $theta$ の#term-meta((kana: "ふへんすいていりょう", ja: "不偏推定量", en: "unbiased estimator"))#strong[不偏推定量]（unbiased estimator）であるといい、この性質を#term-meta((kana: "ふへんせい", ja: "不偏性", en: "unbiasedness"))#strong[不偏性]（unbiasedness）と呼ぶ。
